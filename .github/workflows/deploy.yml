@@ -51,7 +51,15 @@ jobs:
           printf '%s %s\n' "$DEPLOY_HOST" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
           printf '%s\n' 'BatchMode yes' 'StrictHostKeyChecking yes' > ~/.ssh/config
           echo "=== 私钥自检：指纹应等于 UBJUjuxH+Re1OctCZhwCih4IlaPjneWqiFBTCHL4EYI ==="
-          ssh-keygen -lf ~/.ssh/id_ed25519
+          if fp=$(ssh-keygen -lf ~/.ssh/id_ed25519 2>&1); then
+            echo "$fp"
+            case "$fp" in
+              *UBJUjuxH+Re1OctCZhwCih4IlaPjneWqiFBTCHL4EYI*) echo "指纹匹配，密钥正确" ;;
+              *) echo "::error::私钥可解析但指纹不符：$fp" ;;
+            esac
+          else
+            echo "::error::DEPLOY_KEY 无法解析（为空/粘成公钥/格式损坏）：$fp"
+          fi
 
 
       - name: 在 Ubuntu 上更新后端
