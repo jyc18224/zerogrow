@@ -62,6 +62,22 @@ jobs:
           fi
 
 
+      - name: 诊断 SSH 链路
+        env:
+          server: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+          expected: ${{ vars.SSH_HOST_KEY }}
+        run: |
+          host="${server#*@}"
+          scan_blob=$(ssh-keyscan -t ed25519 "$host" 2>/dev/null | awk 'NR==1{print $3}')
+          if [ "$scan_blob" = "$expected" ]; then
+            echo "::notice::host key 与 vars.SSH_HOST_KEY 一致"
+          else
+            echo "::error::host key 不一致！live fingerprint: $(echo "ssh-ed25519 $scan_blob" | ssh-keygen -lf /dev/stdin 2>&1)"
+          fi
+          ssh -vv -o BatchMode=yes -o IdentitiesOnly=yes "$server" true 2>&1 \
+            | grep -iE "remote software|Server host key|Offering public key|Authentications that can continue|Permission denied" \
+            | while IFS= read -r line; do echo "::notice::$line"; done || true
+
       - name: 在 Ubuntu 上更新后端
         env:
           server: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
