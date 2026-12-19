@@ -50,6 +50,8 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           printf '%s %s\n' "$DEPLOY_HOST" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
           printf '%s\n' 'BatchMode yes' 'StrictHostKeyChecking yes' > ~/.ssh/config
+          echo "=== 私钥自检：指纹应等于 UBJUjuxH+Re1OctCZhwCih4IlaPjneWqiFBTCHL4EYI ==="
+          ssh-keygen -lf ~/.ssh/id_ed25519
 
 
       - name: 在 Ubuntu 上更新后端
